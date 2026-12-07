@@ -29,9 +29,14 @@ RES="$(cd "$SELF_DIR/../Resources" 2>/dev/null && pwd)"
 BUNDLED_SRC="$RES/app"
 
 if [ "${RVC_NO_TERMINAL:-0}" != "1" ] && [ ! -t 1 ]; then
-  # Started from Finder: stdout is not a terminal, so re-open in Terminal where
-  # the user can actually see progress and errors. RVC_NO_TERMINAL=1 keeps the
-  # script in the current (headless) process, which CI uses.
+  # Started from Finder. Once the environment is installed there is nothing to
+  # watch, so run without a Terminal window: the WebUI opens in the browser and
+  # the Quit button stops the server. The first run still goes through Terminal
+  # so the multi-gigabyte setup stays visible.
+  if [ -x "$VENV/bin/python" ] && [ -f "$STAMP" ]; then
+    export RVC_NO_TERMINAL=1
+    exec "$0" "$@"
+  fi
   /usr/bin/open -a Terminal "$0" || {
     printf 'Could not open Terminal. Run this file manually:\n  %s\n' "$0" >&2
     exit 1
@@ -201,7 +206,7 @@ export RVC_LISTEN_HOST=127.0.0.1
 
 printf '\n'
 step "Starting the WebUI - http://127.0.0.1:7865"
-printf '    Stop: Ctrl+C in this window. Log: %s\n\n' "$LOG"
+printf '    Stop: Quit in the WebUI (or Ctrl+C in the Terminal). Log: %s\n\n' "$LOG"
 
 cd "$SRC" || die "no such directory: $SRC"
 

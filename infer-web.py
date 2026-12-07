@@ -1007,13 +1007,25 @@ def tts_convert(
         return traceback.format_exc(), None, None
 
 
+def quit_app():
+    """Stop the local server after the HTTP response has been sent."""
+    threading.Timer(1.0, lambda: os._exit(0)).start()
+    return i18n("Stopping the local server...")
+
+
 with gr.Blocks(title="RVC WebUI") as app:
-    gr.Markdown("## RVC WebUI")
+    with gr.Row():
+        with gr.Column(scale=5):
+            gr.Markdown("## RVC WebUI")
+        with gr.Column(scale=1):
+            quit_button = gr.Button(i18n("Quit RVC WebUI"), variant="secondary")
+            quit_status = gr.Markdown()
     gr.Markdown(
         value=i18n(
             "This software is open source under the MIT license. The author does not have any control over the software. Users who use the software and distribute the sounds exported by the software are solely responsible. <br>If you do not agree with this clause, you cannot use or reference any codes and files within the software package. See the root directory <b>Agreement-LICENSE.txt</b> for details."
         )
     )
+    quit_button.click(fn=quit_app, inputs=[], outputs=[quit_status], api_name="infer_quit")
     with gr.Tabs():
         with gr.TabItem(i18n("Model Inference")):
             with gr.Row():
