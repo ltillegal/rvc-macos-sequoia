@@ -52,8 +52,17 @@ import warnings
 import traceback
 import threading
 import shutil
+import tempfile
+import time
 import logging
 from tools.model_installer import install_model_from_zip
+from tools.tts import (
+    engines as tts_engines,
+    engine_label as tts_engine_label,
+    synthesize as tts_synthesize,
+    split_text as tts_split_text,
+    voices as tts_voices,
+)
 
 
 logging.getLogger("numba").setLevel(logging.WARNING)
@@ -838,6 +847,140 @@ def change_f0_method(f0method8):
     return {"visible": visible, "__type__": "update"}
 
 
+def tts_engine_choices():
+    return [(tts_engine_label(name), name) for name in tts_engines()]
+
+
+def tts_voice_update(engine, lang):
+    choices = tts_voices(engine, lang)
+    if not choices:
+        if engine == "say" and lang == "lt":
+            note = i18n(
+                "macOS `say` has no Lithuanian voice. Choose the Supertonic engine for Lithuanian."
+            )
+        else:
+            note = i18n("This engine has no voice for the selected language.")
+        return gr.update(choices=[], value=None), note
+    note = ""
+    if engine == "supertonic":
+        note = i18n("Supertonic downloads about 400 MB of model weights on first use.")
+    return gr.update(choices=choices, value=choices[0]), note
+
+
+def tts_convert(
+    text,
+    engine,
+    voice,
+    lang,
+    speed,
+    model_name,
+    speaker,
+    transpose,
+    f0_method,
+    file_index,
+    file_index2,
+    index_rate,
+    filter_radius,
+    resample_sr,
+    rms_mix_rate,
+    protect,
+    progress=gr.Progress(),
+):
+    """Text -> TTS -> RVC -> WAV.  Every chunk is converted separately so a
+    failure costs one sentence and the progress bar means something."""
+    try:
+        text = (text or "").strip()
+        if not text:
+            return i18n("Enter some text first."), None, None
+        if not model_name:
+            return i18n("Select an inference voice first."), None, None
+        if not voice:
+            return i18n("Select a TTS voice first."), None, None
+        if vc.net_g is None or getattr(vc, "sid", None) != model_name:
+            vc.get_vc(model_name)
+
+        chunks = tts_split_text(text)
+        if not chunks:
+            return i18n("There is no text to synthesize."), None, None
+
+        total = len(chunks)
+        pieces = []
+        sample_rate = None
+        workdir = tempfile.mkdtemp(dir=tmp)
+        try:
+            for index, chunk in enumerate(chunks):
+                start = 0.2 + 0.8 * (index / total)
+                span = 0.8 / total
+                progress(start, desc="TTS %d/%d" % (index + 1, total))
+                chunk_path = os.path.join(workdir, "chunk_%03d.wav" % index)
+                tts_synthesize(
+                    engine,
+                    chunk,
+                    voice,
+                    lang,
+                    float(speed),
+                    chunk_path,
+                    progress=lambda fraction, message: progress(
+                        start + span * 0.5 * fraction, desc=message
+                    ),
+                )
+                progress(start + span * 0.5, desc="RVC %d/%d" % (index + 1, total))
+                info, audio = vc.vc_single(
+                    speaker,
+                    chunk_path,
+                    int(transpose),
+                    None,
+                    f0_method,
+                    file_index,
+                    file_index2,
+                    index_rate,
+                    filter_radius,
+                    resample_sr,
+                    rms_mix_rate,
+                    protect,
+                )
+                if not audio or audio[0] is None:
+                    return (
+                        i18n("Conversion failed on a chunk:") + "\n" + str(info),
+                        None,
+                        None,
+                    )
+                sample_rate, data = audio
+                pieces.append(np.asarray(data, dtype=np.float32))
+
+            if sample_rate is None:
+                return i18n("No audio was produced."), None, None
+
+            gap = np.zeros(int(sample_rate * 0.15), dtype=np.float32)
+            joined = []
+            for index, piece in enumerate(pieces):
+                if index:
+                    joined.append(gap)
+                joined.append(piece)
+            audio_out = np.concatenate(joined)
+
+            out_dir = os.path.abspath("opt")
+            os.makedirs(out_dir, exist_ok=True)
+            out_path = os.path.join(
+                out_dir, "tts_%s.wav" % time.strftime("%Y%m%d-%H%M%S")
+            )
+            sf.write(out_path, audio_out, sample_rate)
+            info_text = "%s\n%s %d\n%s %.1f s\n%s %s" % (
+                i18n("Success."),
+                i18n("Chunks:"),
+                total,
+                i18n("Duration:"),
+                len(audio_out) / sample_rate,
+                i18n("File:"),
+                out_path,
+            )
+            return info_text, (sample_rate, audio_out), out_path
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+    except Exception:
+        return traceback.format_exc(), None, None
+
+
 with gr.Blocks(title="RVC WebUI") as app:
     gr.Markdown("## RVC WebUI")
     gr.Markdown(
@@ -1212,6 +1355,85 @@ with gr.Blocks(title="RVC WebUI") as app:
                     inputs=[sid0, protect0, protect1],
                     outputs=[spk_item, protect0, protect1, file_index2, file_index4],
                     api_name="infer_change_voice",
+                )
+            with gr.TabItem(i18n("Text to Voice")):
+                gr.Markdown(
+                    value=i18n(
+                        "Read text aloud with the selected voice model: the text is synthesized by the TTS engine, then converted by RVC. The voice, index and conversion parameters come from Single Inference, so set them there first. The text language must match the language the model was trained on."
+                    )
+                )
+                with gr.Row():
+                    with gr.Column():
+                        tts_text = gr.Textbox(
+                            label=i18n("Text"),
+                            lines=10,
+                            placeholder=i18n("Paste the text to read aloud..."),
+                        )
+                        with gr.Row():
+                            tts_engine = gr.Dropdown(
+                                label=i18n("TTS engine"),
+                                choices=tts_engine_choices(),
+                                value="supertonic",
+                            )
+                            tts_lang = gr.Dropdown(
+                                label=i18n("Text language"),
+                                choices=["ru", "en", "lt"],
+                                value="ru",
+                            )
+                            tts_voice = gr.Dropdown(
+                                label=i18n("TTS voice"),
+                                choices=tts_voices("supertonic", "ru"),
+                                value="F1",
+                            )
+                        tts_speed = gr.Slider(
+                            minimum=0.7,
+                            maximum=1.3,
+                            value=1.0,
+                            step=0.05,
+                            label=i18n("Speaking speed"),
+                        )
+                        tts_note = gr.Markdown(
+                            value=i18n(
+                                "Supertonic downloads about 400 MB of model weights on first use."
+                            )
+                        )
+                        tts_button = gr.Button(i18n("Speak"), variant="primary")
+                    with gr.Column():
+                        tts_info = gr.Textbox(label=i18n("Output information"), lines=5)
+                        tts_audio = gr.Audio(label=i18n("Result"))
+                        tts_file = gr.File(label=i18n("Download result (.wav)"))
+                tts_engine.change(
+                    fn=tts_voice_update,
+                    inputs=[tts_engine, tts_lang],
+                    outputs=[tts_voice, tts_note],
+                )
+                tts_lang.change(
+                    fn=tts_voice_update,
+                    inputs=[tts_engine, tts_lang],
+                    outputs=[tts_voice, tts_note],
+                )
+                tts_button.click(
+                    fn=tts_convert,
+                    inputs=[
+                        tts_text,
+                        tts_engine,
+                        tts_voice,
+                        tts_lang,
+                        tts_speed,
+                        sid0,
+                        spk_item,
+                        vc_transform0,
+                        f0method0,
+                        file_index1,
+                        file_index2,
+                        index_rate1,
+                        filter_radius0,
+                        resample_sr0,
+                        rms_mix_rate0,
+                        protect0,
+                    ],
+                    outputs=[tts_info, tts_audio, tts_file],
+                    api_name="infer_tts",
                 )
         with gr.TabItem(i18n("Vocals/Accompaniment Separation & Reverberation Removal")):
             with gr.Group():

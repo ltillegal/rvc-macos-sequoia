@@ -59,3 +59,13 @@ MIT License
 PySimpleGUI
 https://github.com/PySimpleGUI/PySimpleGUI/blob/master/license.txt
 LPGLv3 License
+
+Supertonic 3 (Text to Voice tab)
+https://github.com/supertone-inc/supertonic
+Code: MIT License
+Weights: BigScience Open RAIL-M License
+https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE
+The weights are downloaded at runtime and are not part of this repository.
+
+macOS say (Text to Voice tab)
+System binary; no code is bundled. Installed voices are subject to Apple's terms.

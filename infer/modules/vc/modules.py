@@ -32,6 +32,9 @@ class VC:
         self.hubert_model = None
 
         self.config = config
+        # Filename of the currently loaded checkpoint, so callers can tell
+        # whether get_vc() would be a reload (the TTS tab relies on this).
+        self.sid = None
 
     def get_vc(self, sid, *to_return_protect):
         logger.info("Get sid: " + sid)
@@ -52,6 +55,7 @@ class VC:
         }
 
         if sid == "" or sid == []:
+            self.sid = None
             if (
                 self.hubert_model is not None
             ):  # polling: detect a switch from a loaded model to none
@@ -127,6 +131,7 @@ class VC:
             self.net_g = self.net_g.float()
 
         self.pipeline = Pipeline(self.tgt_sr, self.config)
+        self.sid = sid
         n_spk = self.cpt["config"][-3]
         index = {"value": get_index_path_from_model(sid), "__type__": "update"}
         logger.info("Select index: " + index["value"])

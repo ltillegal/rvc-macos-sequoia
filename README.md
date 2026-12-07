@@ -80,6 +80,24 @@ Open http://127.0.0.1:7865 in your browser.
 
     ./run-realtime.sh
 
+## Text to speech (TTS → RVC)
+
+The **Text to Voice** tab reads text with the selected voice model. RVC converts
+timbre rather than text, so the tab chains two stages: a TTS engine synthesizes
+the text, then the chosen RVC model converts it. The voice, index and conversion
+parameters come from **Single Inference**; set them there first.
+
+- **Supertonic 3** (default) — local neural TTS on ONNX Runtime, ru/en/lt, ten
+  voices (F1–F5, M1–M5), 44.1 kHz. The ~400 MB weights download on first use
+  from a pinned Hugging Face revision; the app already ships onnxruntime.
+- **macOS `say`** — zero downloads, system voices. Russian and English only:
+  macOS has no Lithuanian system voice, so use Supertonic for Lithuanian.
+
+Text is split into sentences and converted chunk by chunk with the usual
+`protect`, pitch and index settings. The text language must match the language
+the model was trained on; RVC does not translate. Supertonic's code is MIT and
+its weights are OpenRAIL-M — see `THIRD_PARTY_LICENSES.md`.
+
 ## Training a model in Google Colab
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ltillegal/rvc-macos-sequoia/blob/main/colab/train-rvc-colab.ipynb)
