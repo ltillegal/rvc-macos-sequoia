@@ -10,7 +10,7 @@ Heavy imports are lazy: importing this package on a machine without the
 ``supertonic`` wheel (for example in the lint job) must not fail.
 """
 from . import say_engine, supertonic_engine
-from .text import split_text
+from .text import normalize_text, split_text
 
 ENGINE_SUPERTONIC = "supertonic"
 ENGINE_SAY = "say"
@@ -68,6 +68,7 @@ def synthesize(
     out_path: str,
     progress=None,
 ) -> str:
+    text = normalize_text(text)
     if engine == ENGINE_SUPERTONIC:
         return supertonic_engine.synthesize(
             text=text,

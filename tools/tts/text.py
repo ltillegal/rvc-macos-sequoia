@@ -13,6 +13,47 @@ _SENTENCE_END = re.compile(r"(?<=[.!?\u2026])\s+")
 _PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
 _INLINE_SPACE = re.compile(r"[ \t\r\f\v]+")
 
+# Supertonic's tokenizer only knows a small punctuation set and raises
+# "unsupported character" for typographic dashes and quotes, which is exactly
+# what pasted marketing copy contains.  Map them to ASCII equivalents before
+# any engine sees the text.  Letters (including Lithuanian diacritics) pass
+# through untouched.
+_TRANSLATION = str.maketrans(
+    {
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u2012": "-",
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2015": "-",
+        "\u2212": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201a": "'",
+        "\u201b": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u201e": '"',
+        "\u201f": '"',
+        "\u00ab": '"',
+        "\u00bb": '"',
+        "\u2026": "...",
+        "\u00a0": " ",
+        "\u2009": " ",
+        "\u202f": " ",
+        "\u200b": "",
+        "\u00ad": "",
+        "\u2022": "-",
+        "\u00b7": " ",
+    }
+)
+
+
+def normalize_text(text: str) -> str:
+    """Replace typographic punctuation with ASCII the TTS engines accept."""
+    text = (text or "").translate(_TRANSLATION)
+    return _INLINE_SPACE.sub(" ", text).strip()
+
 
 def _hard_split(sentence: str, max_chars: int) -> list[str]:
     """Split one over-long sentence on word boundaries."""

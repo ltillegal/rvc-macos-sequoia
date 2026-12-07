@@ -171,5 +171,6 @@
     "Duration:": "Длительность:",
     "File:": "Файл:",
     "Checkpoint variants of one voice are collapsed into a single <name>.pth; the other files are kept in assets/weights/.checkpoints.": "Варианты одной модели по эпохам сводятся в один файл <name>.pth; остальные файлы сохраняются в assets/weights/.checkpoints.",
-    "Unknown TTS engine.": "Неизвестный TTS-движок."
+    "Unknown TTS engine.": "Неизвестный TTS-движок.",
+    "TTS failed:": "Синтез не удался:"
 }
