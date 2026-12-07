@@ -1,6 +1,6 @@
 # RVC WebUI for macOS — plan and current state
 
-Updated: 2026-12-05
+Updated: 2026-12-07
 Fork: https://github.com/ltillegal/rvc-macos-sequoia
 Local checkout: none on this Omarchy box as of 2026-12-05; clone the repository
 where you work on it.
@@ -38,6 +38,10 @@ done; this file only summarises the shape of the project and the open tasks.
   duplicate members.
 - Poetry metadata is kept only as legacy upstream reference; docs and installs
   use `requirements.txt` / the `.dmg`.
+- Text-to-speech tab: `Text to Voice` splits text into sentences, synthesizes
+  them with Supertonic 3 (ONNX, ru/en/lt) or macOS `say` (ru/en) and converts
+  each chunk with the selected RVC model and the Single Inference settings.
+  Supertonic weights (~400 MB) download on first use from a pinned revision.
 
 ## Repository layout
 

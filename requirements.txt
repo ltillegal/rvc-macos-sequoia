@@ -67,6 +67,9 @@ colorama>=0.4.5
 # pyworld 0.3.2 predates Python 3.11 and does not build there.
 pyworld==0.3.5
 onnxruntime
+# Local neural TTS for the Text to Voice tab (ru/en/lt). The package is small
+# and uses the onnxruntime above; its ~400 MB weights download on first use.
+supertonic==1.3.1
 torchcrepe==0.0.20
 fastapi==0.88
 torchfcpe
