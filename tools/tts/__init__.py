@@ -29,6 +29,18 @@ def engine_label(engine: str) -> str:
     return ENGINE_LABELS.get(engine, engine)
 
 
+def engine_from_label(label: str) -> str:
+    """Map a dropdown label (or a raw engine id) back to the engine id.
+
+    Gradio 3.34 dropdowns only accept string choices, so the UI shows the
+    human-readable label and converts it here before calling an engine.
+    """
+    for engine in engines():
+        if label in (engine, ENGINE_LABELS.get(engine, engine)):
+            return engine
+    raise ValueError("unknown TTS engine: %r" % (label,))
+
+
 def languages(engine: str) -> list[str]:
     if engine == ENGINE_SUPERTONIC:
         return list(supertonic_engine.LANGUAGES)
