@@ -74,13 +74,16 @@ command -v brew >/dev/null 2>&1 || die "Homebrew is required. Install it from ht
 # Port used by infer-web.py unless --port is passed.  The launcher does not
 # pass one, so this must match configs/config.py.
 PORT=7865
-if curl -fsS --max-time 3 "http://127.0.0.1:$PORT/" 2>/dev/null | grep -q "RVC WebUI"; then
+PROBE="$(mktemp)"
+if curl -fsS --max-time 3 "http://127.0.0.1:$PORT/config" -o "$PROBE" 2>/dev/null && grep -q "RVC WebUI" "$PROBE"; then
+  rm -f "$PROBE"
   step "RVC WebUI is already running at http://127.0.0.1:$PORT"
   if [ "${RVC_NO_TERMINAL:-0}" != "1" ]; then
     /usr/bin/open "http://127.0.0.1:$PORT/" >/dev/null 2>&1 || true
   fi
   exit 0
 fi
+rm -f "$PROBE"
 if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
   lsof -nP -iTCP:$PORT -sTCP:LISTEN >&2 || true
   die "Port $PORT is already in use by another process"
