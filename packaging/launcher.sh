@@ -12,6 +12,10 @@
 #
 set -uo pipefail
 
+# Finder launches inherit launchd's minimal PATH, which has no Homebrew.
+# Terminal had it, so this only matters for the windowless launch.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
 VERSION="__VERSION__"
 
 SUPPORT="$HOME/Library/Application Support/RVC-WebUI"
