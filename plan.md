@@ -106,12 +106,14 @@ Environment flags used by CI and debugging:
   still finds `media_data` in `gradio_client`, then boots `infer-web.py` and
   waits for an HTTP answer on `127.0.0.1:7865`. This is the job that proves a
   release installs, so it must be green before tagging.
-- Published releases: `v0.3.2` is current. It is `v0.3.1` plus the ZIP model
-  installer hardening (traversal, absolute paths and duplicate members are
-  rejected before extraction), the raw-string fix for the Windows runtime
-  paths and the extra lint checks. `v0.3.1` makes the i18n keys English,
-  removes the CJK locale files and fixes extracted models losing their
-  pitch-guidance flag; `v0.3.0` introduced Python 3.11 and still works.
+- Published releases: `v0.3.3` is current. It adds the Text to Voice tab:
+  Supertonic 3 (ONNX, ru/en/lt) or macOS `say` (ru/en) synthesize the text and
+  the selected RVC model converts it. `v0.3.2` adds the ZIP model installer
+  hardening (traversal, absolute paths and duplicate members are rejected
+  before extraction), the raw-string fix for the Windows runtime paths and the
+  extra lint checks. `v0.3.1` makes the i18n keys English, removes the CJK
+  locale files and fixes extracted models losing their pitch-guidance flag;
+  `v0.3.0` introduced Python 3.11 and still works.
   `v0.2.4` is the last build on Python 3.10 and still works, but new installs
   need 3.11 because `python@3.10` is deprecated. `v0.2.3` and older resolve
   `gradio_client` 2.x and fail to start the WebUI on a fresh install; `v0.1.0`
