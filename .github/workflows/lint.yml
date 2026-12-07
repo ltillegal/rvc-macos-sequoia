@@ -81,4 +81,4 @@ jobs:
           echo 'dependency and documentation guards ok'
 
       - name: Installer unit tests
-        run: python3 -m unittest tests.test_installer_isolated tests.test_tts tests.test_model_names -v
+        run: python3 -m unittest tests.test_installer_isolated tests.test_tts tests.test_model_names tests.test_audio_utils -v

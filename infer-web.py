@@ -58,6 +58,7 @@ import logging
 logging.basicConfig(level=logging.INFO, force=True)
 for _noisy in ("matplotlib", "httpx", "urllib3", "markdown_it"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
+from tools.audio_utils import to_float32 as audio_to_float32
 from tools.model_installer import install_model_from_zip
 from tools.model_names import consolidate_models
 from tools.tts import (
@@ -970,7 +971,9 @@ def tts_convert(
                         None,
                     )
                 sample_rate, data = audio
-                pieces.append(np.asarray(data, dtype=np.float32))
+                # The pipeline hands back int16 samples; writing them as-is
+                # makes soundfile clip the file into distortion.
+                pieces.append(audio_to_float32(data))
 
             if sample_rate is None:
                 return i18n("No audio was produced."), None, None
@@ -1201,6 +1204,9 @@ with gr.Blocks(title="RVC WebUI") as app:
                                 print(f"[DEBUG] vc_single completed in {t1-t0:.1f}s", flush=True)
                                 info, audio = result
                                 if audio and audio[0] is not None:
+                                    # The pipeline returns int16; the player
+                                    # normalises it, but the file would clip.
+                                    audio = (audio[0], audio_to_float32(audio[1]))
                                     print(f"[DEBUG] audio: sr={audio[0]}, shape={audio[1].shape}, dtype={audio[1].dtype}", flush=True)
                                     # Write a real file so the result can be downloaded
                                     # even when the gradio audio player shows no menu.

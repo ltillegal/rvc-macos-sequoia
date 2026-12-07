@@ -109,8 +109,14 @@ Environment flags used by CI and debugging:
   still finds `media_data` in `gradio_client`, then boots `infer-web.py` and
   waits for an HTTP answer on `127.0.0.1:7865`. This is the job that proves a
   release installs, so it must be green before tagging.
-- Published releases: `v0.3.9` is current. It fixes the Homebrew PATH for the
-  windowless Finder launch introduced in `v0.3.8`: after setup the server runs
+- Published releases: `v0.3.10` is current. It fixes distorted WAV downloads:
+  the RVC pipeline returns int16 samples scaled to ±32768, and
+  `soundfile.write` clipped them to ±1, so the Gradio preview (which normalises
+  the array itself) sounded fine while the downloaded file was brick-walled.
+  Both the Text to Voice and the Single Inference download paths now convert the
+  pipeline output to float32 first (`tools/audio_utils.py`). `v0.3.9` fixes the
+  Homebrew PATH for the windowless Finder launch introduced in `v0.3.8`: after
+  setup the server runs
   without a Terminal window, the WebUI opens in the browser and a **Quit RVC
   WebUI** button stops it. `v0.3.7` normalises typographic punctuation
   (dashes, curly quotes, ellipsis, NBSP, soft hyphens) before TTS, so pasted
