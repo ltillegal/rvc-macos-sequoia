@@ -60,6 +60,7 @@ from tools.model_names import consolidate_models
 from tools.tts import (
     engines as tts_engines,
     engine_label as tts_engine_label,
+    engine_from_label as tts_engine_from_label,
     synthesize as tts_synthesize,
     split_text as tts_split_text,
     voices as tts_voices,
@@ -858,10 +859,16 @@ def change_f0_method(f0method8):
 
 
 def tts_engine_choices():
-    return [(tts_engine_label(name), name) for name in tts_engines()]
+    # Gradio 3.34 serialises tuple choices as strings, so the dropdown holds
+    # the human-readable labels and the handlers map them back to engine ids.
+    return [tts_engine_label(name) for name in tts_engines()]
 
 
-def tts_voice_update(engine, lang):
+def tts_voice_update(engine_label, lang):
+    try:
+        engine = tts_engine_from_label(engine_label)
+    except ValueError:
+        return gr.update(choices=[], value=None), i18n("Unknown TTS engine.")
     choices = tts_voices(engine, lang)
     if not choices:
         if engine == "say" and lang == "lt":
@@ -898,6 +905,10 @@ def tts_convert(
 ):
     """Text -> TTS -> RVC -> WAV.  Every chunk is converted separately so a
     failure costs one sentence and the progress bar means something."""
+    try:
+        engine = tts_engine_from_label(engine)
+    except ValueError:
+        return i18n("Unknown TTS engine."), None, None
     try:
         text = (text or "").strip()
         if not text:
@@ -1388,7 +1399,7 @@ with gr.Blocks(title="RVC WebUI") as app:
                             tts_engine = gr.Dropdown(
                                 label=i18n("TTS engine"),
                                 choices=tts_engine_choices(),
-                                value="supertonic",
+                                value=tts_engine_label("supertonic"),
                             )
                             tts_lang = gr.Dropdown(
                                 label=i18n("Text language"),

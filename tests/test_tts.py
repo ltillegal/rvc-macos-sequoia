@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tools.tts import languages, split_text, voices  # noqa: E402
+from tools.tts import engine_from_label, engine_label, engines, languages, split_text, voices  # noqa: E402
 from tools.tts import say_engine, supertonic_engine  # noqa: E402
 
 
@@ -103,6 +103,22 @@ class SupertonicEngineTests(unittest.TestCase):
                 supertonic_engine.synthesize("x", "ZZ", "ru", directory + "/o.wav")
             with self.assertRaises(ValueError):
                 supertonic_engine.synthesize("x", "F1", "de", directory + "/o.wav")
+
+
+class EngineLabelTests(unittest.TestCase):
+    def test_labels_are_strings_and_unique(self):
+        labels = [engine_label(name) for name in engines()]
+        self.assertTrue(all(isinstance(label, str) for label in labels))
+        self.assertEqual(len(labels), len(set(labels)))
+
+    def test_round_trip(self):
+        for engine in engines():
+            self.assertEqual(engine_from_label(engine_label(engine)), engine)
+            self.assertEqual(engine_from_label(engine), engine)
+
+    def test_unknown_label(self):
+        with self.assertRaises(ValueError):
+            engine_from_label("('Supertonic 3 (neural, ru/en/lt)', 'supertonic')")
 
 
 class RegistryTests(unittest.TestCase):
