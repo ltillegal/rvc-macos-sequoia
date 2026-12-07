@@ -109,12 +109,16 @@ Environment flags used by CI and debugging:
   still finds `media_data` in `gradio_client`, then boots `infer-web.py` and
   waits for an HTTP answer on `127.0.0.1:7865`. This is the job that proves a
   release installs, so it must be green before tagging.
-- Published releases: `v0.3.4` is current. It collapses checkpoint variants
-  of one voice into a single `<name>.pth` (a plain model wins, otherwise the
-  highest epoch) and moves the rest to `assets/weights/.checkpoints/<name>/`,
-  so the voice dropdown lists one entry per person. `v0.3.3` adds the Text to
-  Voice tab: Supertonic 3 (ONNX, ru/en/lt) or macOS `say` (ru/en) synthesize
-  the text and the selected RVC model converts it. `v0.3.2` adds the ZIP model installer
+- Published releases: `v0.3.6` is current. It fixes the Text to Voice engine
+  selector (Gradio 3.34 stringified tuple choices), quiets the root logger and
+  makes the launcher open an already running instance instead of failing on
+  the port. `v0.3.5` carries the engine fix, `v0.3.4` collapses checkpoint
+  variants of one voice into a single `<name>.pth` (a plain model wins,
+  otherwise the highest epoch) and moves the rest to
+  `assets/weights/.checkpoints/<name>/`, so the voice dropdown lists one entry
+  per person. `v0.3.3` adds the Text to Voice tab: Supertonic 3 (ONNX,
+  ru/en/lt) or macOS `say` (ru/en) synthesize the text and the selected RVC
+  model converts it. `v0.3.2` adds the ZIP model installer
   hardening (traversal, absolute paths and duplicate members are rejected
   before extraction), the raw-string fix for the Windows runtime paths and the
   extra lint checks. `v0.3.1` makes the i18n keys English, removes the CJK
