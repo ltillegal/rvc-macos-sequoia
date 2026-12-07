@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tools.tts import engine_from_label, engine_label, engines, languages, split_text, voices  # noqa: E402
+from tools.tts import engine_from_label, engine_label, engines, languages, normalize_text, split_text, voices  # noqa: E402
 from tools.tts import say_engine, supertonic_engine  # noqa: E402
 
 
@@ -34,6 +34,21 @@ class TextSplitTests(unittest.TestCase):
     def test_rejects_tiny_budget(self):
         with self.assertRaises(ValueError):
             split_text("hello", max_chars=5)
+
+
+class NormalizeTests(unittest.TestCase):
+    def test_typographic_punctuation(self):
+        text = "Prieš jus – visa EMMEBI „Beauty Experience“ linija…"
+        self.assertEqual(
+            normalize_text(text),
+            'Prieš jus - visa EMMEBI "Beauty Experience" linija...',
+        )
+
+    def test_nbsp_and_soft_hyphen(self):
+        self.assertEqual(normalize_text("a\u00a0b\u00adc"), "a bc")
+
+    def test_newlines_survive(self):
+        self.assertEqual(normalize_text("first\n\nsecond"), "first\n\nsecond")
 
 
 class SayEngineTests(unittest.TestCase):

@@ -1001,6 +1001,8 @@ def tts_convert(
             return info_text, (sample_rate, audio_out), out_path
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
+    except ValueError as exc:
+        return i18n("TTS failed:") + " " + str(exc), None, None
     except Exception:
         return traceback.format_exc(), None, None
 
