@@ -109,10 +109,13 @@ Environment flags used by CI and debugging:
   still finds `media_data` in `gradio_client`, then boots `infer-web.py` and
   waits for an HTTP answer on `127.0.0.1:7865`. This is the job that proves a
   release installs, so it must be green before tagging.
-- Published releases: `v0.3.6` is current. It fixes the Text to Voice engine
-  selector (Gradio 3.34 stringified tuple choices), quiets the root logger and
-  makes the launcher open an already running instance instead of failing on
-  the port. `v0.3.5` carries the engine fix, `v0.3.4` collapses checkpoint
+- Published releases: `v0.3.7` is current. It normalises typographic
+  punctuation (dashes, curly quotes, ellipsis, NBSP, soft hyphens) before TTS,
+  so pasted marketing text no longer fails with "unsupported character", and
+  reports engine `ValueError`s as a one-line message. `v0.3.6` fixes the Text
+  to Voice engine selector (Gradio 3.34 stringified tuple choices), quiets the
+  root logger and makes the launcher open an already running instance instead
+  of failing on the port. `v0.3.5` carries the engine fix, `v0.3.4` collapses checkpoint
   variants of one voice into a single `<name>.pth` (a plain model wins,
   otherwise the highest epoch) and moves the rest to
   `assets/weights/.checkpoints/<name>/`, so the voice dropdown lists one entry
