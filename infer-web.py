@@ -56,6 +56,7 @@ import tempfile
 import time
 import logging
 from tools.model_installer import install_model_from_zip
+from tools.model_names import consolidate_models
 from tools.tts import (
     engines as tts_engines,
     engine_label as tts_engine_label,
@@ -176,6 +177,11 @@ weight_uvr5_root = os.environ["weight_uvr5_root"]
 index_root = os.environ["index_root"]
 outside_index_root = os.environ["outside_index_root"]
 
+try:
+    consolidate_models(weight_root)
+except Exception:
+    logger.exception("Could not consolidate model checkpoints")
+
 names = []
 for name in os.listdir(weight_root):
     if name.endswith(".pth"):
@@ -200,6 +206,10 @@ for name in os.listdir(weight_uvr5_root):
 
 
 def change_choices():
+    try:
+        consolidate_models(weight_root)
+    except Exception:
+        logger.exception("Could not consolidate model checkpoints")
     names = []
     for name in os.listdir(weight_root):
         if name.endswith(".pth"):
@@ -1010,6 +1020,11 @@ with gr.Blocks(title="RVC WebUI") as app:
                     fn=clean, inputs=[], outputs=[sid0], api_name="infer_clean"
                 )
             with gr.Accordion(i18n("Install model from ZIP (.pth + .index)"), open=False):
+                gr.Markdown(
+                    value=i18n(
+                        "Checkpoint variants of one voice are collapsed into a single <name>.pth; the other files are kept in assets/weights/.checkpoints."
+                    )
+                )
                 with gr.Row():
                     zip_file = gr.File(
                         label=i18n("ZIP archive with .pth and optional .index"),

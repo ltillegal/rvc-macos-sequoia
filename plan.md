@@ -42,6 +42,9 @@ done; this file only summarises the shape of the project and the open tasks.
   them with Supertonic 3 (ONNX, ru/en/lt) or macOS `say` (ru/en) and converts
   each chunk with the selected RVC model and the Single Inference settings.
   Supertonic weights (~400 MB) download on first use from a pinned revision.
+- Checkpoint variants of one model (`Voice_e25.pth` ... `Voice_e200.pth`) are
+  collapsed into a single `Voice.pth`: a plain model wins, otherwise the most
+  trained checkpoint; the others move to `assets/weights/.checkpoints/Voice/`.
 
 ## Repository layout
 
