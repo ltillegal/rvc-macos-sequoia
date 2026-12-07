@@ -192,6 +192,12 @@ Inference settings are the same as above: F0 method `rmvpe`, pitch `0`, index ra
 
 ## Models
 
+The voice dropdown shows **one entry per voice**, even when the ZIP contained
+several checkpoints of it: files that differ only by epoch or step are collapsed
+into `<name>.pth` (a plain model wins over checkpoints, otherwise the highest
+epoch does), and the losing files move to `assets/weights/.checkpoints/<name>/`
+so nothing is lost. Importing another person's ZIP adds one more entry.
+
 Model files are placed according to `.env`:
 
 - `.pth` files -> `weight_root` (default: `assets/weights/`)
