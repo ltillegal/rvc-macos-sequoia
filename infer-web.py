@@ -55,6 +55,9 @@ import shutil
 import tempfile
 import time
 import logging
+logging.basicConfig(level=logging.INFO, force=True)
+for _noisy in ("matplotlib", "httpx", "urllib3", "markdown_it"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
 from tools.model_installer import install_model_from_zip
 from tools.model_names import consolidate_models
 from tools.tts import (
