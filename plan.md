@@ -109,7 +109,11 @@ Environment flags used by CI and debugging:
   still finds `media_data` in `gradio_client`, then boots `infer-web.py` and
   waits for an HTTP answer on `127.0.0.1:7865`. This is the job that proves a
   release installs, so it must be green before tagging.
-- Published releases: `v0.3.10` is current. It fixes distorted WAV downloads:
+- Published releases: `v0.3.11` is current. It makes the Mac build open
+  ready for the bundled Roman voice: `Roman_rvc.pth` is selected, its index
+  is chosen from the dropdown, Transpose is 0 and the index rate starts at
+  0.55 instead of 0.75 (`tools/defaults.py`); the TTS tab starts on the male
+  voice M1. `v0.3.10` fixes distorted WAV downloads:
   the RVC pipeline returns int16 samples scaled to ±32768, and
   `soundfile.write` clipped them to ±1, so the Gradio preview (which normalises
   the array itself) sounded fine while the downloaded file was brick-walled.

@@ -59,6 +59,7 @@ logging.basicConfig(level=logging.INFO, force=True)
 for _noisy in ("matplotlib", "httpx", "urllib3", "markdown_it"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
 from tools.audio_utils import to_float32 as audio_to_float32
+from tools.defaults import pick_index, pick_voice
 from tools.model_installer import install_model_from_zip
 from tools.model_names import consolidate_models
 from tools.tts import (
@@ -1032,7 +1033,11 @@ with gr.Blocks(title="RVC WebUI") as app:
     with gr.Tabs():
         with gr.TabItem(i18n("Model Inference")):
             with gr.Row():
-                sid0 = gr.Dropdown(label=i18n("Inferencing voice:"), choices=sorted(names))
+                sid0 = gr.Dropdown(
+                    label=i18n("Inferencing voice:"),
+                    choices=sorted(names),
+                    value=pick_voice(names),
+                )
                 with gr.Column():
                     refresh_button = gr.Button(
                         i18n("Refresh voice list and index path"), variant="primary"
@@ -1091,6 +1096,7 @@ with gr.Blocks(title="RVC WebUI") as app:
                             file_index2 = gr.Dropdown(
                                 label=i18n("Auto-detect index path and select from the dropdown:"),
                                 choices=sorted(index_paths),
+                                value=pick_index(index_paths),
                                 interactive=True,
                             )
                             f0method0 = gr.Radio(
@@ -1148,7 +1154,7 @@ with gr.Blocks(title="RVC WebUI") as app:
                                 minimum=0,
                                 maximum=1,
                                 label=i18n("Search feature ratio (controls accent strength, too high has artifacting):"),
-                                value=0.75,
+                                value=0.55,
                                 interactive=True,
                             )
                             f0_file = gr.File(
@@ -1432,7 +1438,7 @@ with gr.Blocks(title="RVC WebUI") as app:
                             tts_voice = gr.Dropdown(
                                 label=i18n("TTS voice"),
                                 choices=tts_voices("supertonic", "ru"),
-                                value="F1",
+                                value="M1",
                             )
                         tts_speed = gr.Slider(
                             minimum=0.7,
