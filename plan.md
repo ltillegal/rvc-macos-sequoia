@@ -109,7 +109,13 @@ Environment flags used by CI and debugging:
   still finds `media_data` in `gradio_client`, then boots `infer-web.py` and
   waits for an HTTP answer on `127.0.0.1:7865`. This is the job that proves a
   release installs, so it must be green before tagging.
-- Published releases: `v0.3.11` is current. It makes the Mac build open
+- Published releases: `v0.3.12` is current. It loads the preselected voice on
+  first use: Gradio only fires a dropdown's `change` event on a user edit, so
+  the Roman voice preselected in `v0.3.11` was never passed to `vc.get_vc`
+  and the first Convert failed with `'NoneType' object has no attribute
+  'pipeline'`. Conversion failures now return `None` instead of a dummy
+  `(None, None)` audio tuple, so the UI reports the real error instead of a
+  second `tobytes` exception. `v0.3.11` makes the Mac build open
   ready for the bundled Roman voice: `Roman_rvc.pth` is selected, its index
   is chosen from the dropdown, Transpose is 0 and the index rate starts at
   0.55 instead of 0.75 (`tools/defaults.py`); the TTS tab starts on the male

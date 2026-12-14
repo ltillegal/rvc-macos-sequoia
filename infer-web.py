@@ -1055,6 +1055,22 @@ with gr.Blocks(title="RVC WebUI") as app:
                 clean_button.click(
                     fn=clean, inputs=[], outputs=[sid0], api_name="infer_clean"
                 )
+
+            def ensure_voice_loaded():
+                """Load the selected voice on first use.
+
+                Gradio only fires the dropdown's ``change`` event on a user
+                edit, so a voice that is merely the default value is never
+                passed to ``vc.get_vc``.  Without this the first Convert used
+                to fail with ``'NoneType' object has no attribute 'pipeline'``.
+                """
+                if vc.net_g is not None:
+                    return True
+                name = sid0.value
+                if not name:
+                    return False
+                vc.get_vc(name)
+                return vc.net_g is not None
             with gr.Accordion(i18n("Install model from ZIP (.pth + .index)"), open=False):
                 gr.Markdown(
                     value=i18n(
@@ -1205,6 +1221,8 @@ with gr.Blocks(title="RVC WebUI") as app:
                             t0 = time.time()
                             out_path = None
                             try:
+                                if not ensure_voice_loaded():
+                                    return i18n("Select an inference voice first."), None, None
                                 result = vc.vc_single(*args)
                                 t1 = time.time()
                                 print(f"[DEBUG] vc_single completed in {t1-t0:.1f}s", flush=True)
@@ -1230,13 +1248,14 @@ with gr.Blocks(title="RVC WebUI") as app:
                                     print(f"[DEBUG] saved to {out_path}", flush=True)
                                 else:
                                     print(f"[DEBUG] audio is None, info={info[:200]}", flush=True)
+                                    return info, None, None
                                 return info, audio, out_path
                             except Exception as e:
                                 t1 = time.time()
                                 import traceback
                                 err = traceback.format_exc()
                                 print(f"\n[DEBUG ERROR] vc_single failed after {t1-t0:.1f}s:\n{err}", flush=True, file=sys.stderr)
-                                return str(e), (None, None), None
+                                return str(e), None, None
 
                         but0.click(
                             vc_single_debug,
@@ -1383,8 +1402,13 @@ with gr.Blocks(title="RVC WebUI") as app:
                     but1 = gr.Button(i18n("Convert"), variant="primary")
                     vc_output3 = gr.Textbox(label=i18n("Output information"))
 
+                    def vc_multi_ready(*args):
+                        if not ensure_voice_loaded():
+                            return i18n("Select an inference voice first.")
+                        return vc.vc_multi(*args)
+
                     but1.click(
-                        vc.vc_multi,
+                        vc_multi_ready,
                         [
                             spk_item,
                             dir_input,
