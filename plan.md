@@ -109,7 +109,11 @@ Environment flags used by CI and debugging:
   still finds `media_data` in `gradio_client`, then boots `infer-web.py` and
   waits for an HTTP answer on `127.0.0.1:7865`. This is the job that proves a
   release installs, so it must be green before tagging.
-- Published releases: `v0.3.12` is current. It loads the preselected voice on
+- Published releases: `v0.3.13` is current. When the speech-specific
+  `Roman_speech.pth` is installed it becomes the default voice (the original
+  `Roman_rvc.pth` stays available), and the default index is matched to the
+  selected voice, so `Roman_rvc.pth` no longer opens with a speech-model
+  index. `v0.3.12` loads the preselected voice on
   first use: Gradio only fires a dropdown's `change` event on a user edit, so
   the Roman voice preselected in `v0.3.11` was never passed to `vc.get_vc`
   and the first Convert failed with `'NoneType' object has no attribute

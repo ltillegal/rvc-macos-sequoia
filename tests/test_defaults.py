@@ -9,7 +9,13 @@ from tools.defaults import pick_index, pick_voice  # noqa: E402
 
 
 class PickVoiceTests(unittest.TestCase):
-    def test_prefers_roman(self):
+    def test_prefers_the_speech_model(self):
+        self.assertEqual(
+            pick_voice(["Roman_rvc.pth", "Roman_speech.pth", "Alice.pth"]),
+            "Roman_speech.pth",
+        )
+
+    def test_falls_back_to_roman_rvc(self):
         self.assertEqual(
             pick_voice(["Alice.pth", "Roman_rvc.pth", "Zoe.pth"]),
             "Roman_rvc.pth",
@@ -27,14 +33,26 @@ class PickVoiceTests(unittest.TestCase):
 
 
 class PickIndexTests(unittest.TestCase):
-    def test_prefers_roman_index(self):
-        paths = [
-            "logs/added_IVF1_Flat_nprobe_1_Alice_v2.index",
-            "logs/added_IVF988_Flat_nprobe_1_Roman_rvc_v2.index",
-        ]
+    PATHS = [
+        "logs/added_IVF1_Flat_nprobe_1_Alice_v2.index",
+        "logs/added_IVF919_Flat_nprobe_1_Roman_speech_v2.index",
+        "logs/added_IVF988_Flat_nprobe_1_Roman_rvc_v2.index",
+    ]
+
+    def test_prefers_index_of_the_selected_voice(self):
         self.assertEqual(
-            pick_index(paths),
+            pick_index(self.PATHS, "Roman_speech.pth"),
+            "logs/added_IVF919_Flat_nprobe_1_Roman_speech_v2.index",
+        )
+        self.assertEqual(
+            pick_index(self.PATHS, "Roman_rvc.pth"),
             "logs/added_IVF988_Flat_nprobe_1_Roman_rvc_v2.index",
+        )
+
+    def test_any_roman_index_without_a_voice(self):
+        self.assertEqual(
+            pick_index(self.PATHS),
+            "logs/added_IVF919_Flat_nprobe_1_Roman_speech_v2.index",
         )
 
     def test_no_roman_index_leaves_it_empty(self):

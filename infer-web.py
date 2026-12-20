@@ -1033,10 +1033,11 @@ with gr.Blocks(title="RVC WebUI") as app:
     with gr.Tabs():
         with gr.TabItem(i18n("Model Inference")):
             with gr.Row():
+                default_voice = pick_voice(names)
                 sid0 = gr.Dropdown(
                     label=i18n("Inferencing voice:"),
                     choices=sorted(names),
-                    value=pick_voice(names),
+                    value=default_voice,
                 )
                 with gr.Column():
                     refresh_button = gr.Button(
@@ -1112,7 +1113,7 @@ with gr.Blocks(title="RVC WebUI") as app:
                             file_index2 = gr.Dropdown(
                                 label=i18n("Auto-detect index path and select from the dropdown:"),
                                 choices=sorted(index_paths),
-                                value=pick_index(index_paths),
+                                value=pick_index(index_paths, default_voice),
                                 interactive=True,
                             )
                             f0method0 = gr.Radio(
